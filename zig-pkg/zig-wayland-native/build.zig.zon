@@ -1,0 +1,22 @@
+.{
+    .name = .wayland,
+    .version = "0.2.0",
+    .fingerprint = 0xa8d655e542f9371, // Changing this has security and trust implications.
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        .zxml = .{ .path = "../zxml" },
+        .wayland_xml = .{ .path = "../wayland" },
+        .wayland_protocols = .{ .path = "../wayland-protocols" },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "tests",
+        "tools",
+        "examples",
+        "LICENSES",
+        "REUSE.toml",
+        "README.md",
+    },
+}

@@ -1,0 +1,23 @@
+.{
+    .dependencies = .{
+        // https://github.com/Hejsil/zig-clap/archive/refs/tags/0.13.0.tar.gz
+        // tag: 0.13.0
+        .clap = .{ .path = "zig-pkg/zig-clap" },
+
+        // https://git.jcollie.dev/jeff/zig-wayland-native/archive/main.tar.gz
+        // commit: f94b84e52651949417f1c3cc150a03dd6efc7471
+        .@"zig-wayland-native" = .{ .path = "zig-pkg/zig-wayland-native" },
+    },
+
+    .name = .dicedence,
+    .cli_name = "dcdc",
+    .version = "0.0.0",
+    .fingerprint = 0x9b4e2a226b751f52,
+    .minimum_zig_version = "0.17.1",
+
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
