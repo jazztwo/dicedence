@@ -100,10 +100,12 @@ fn createAppZig(b: *std.Build) !std.Build.LazyPath {
     var allocating: std.Io.Writer.Allocating = .init(b.allocator);
     const w = &allocating.writer;
 
-    try w.print("pub const name = \"{s}\";\n\n", .{@tagName(zon.name)});
+    try w.print("pub const name = \"{s}\";\n", .{@tagName(zon.name)});
+    try w.print("pub const cli_name = \"{s}\";\n", .{zon.cli_name});
 
     const semver: std.SemanticVersion = try .parse(zon.version);
     try w.print(
+        \\
         \\pub const version: std.SemanticVersion = .{{
         \\    .major = {d},
         \\    .minor = {d},

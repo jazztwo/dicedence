@@ -402,10 +402,10 @@ fn parseArgs(
 }
 
 fn printUsage(p_argv0: ?[:0]const u8, p_writer: *std.Io.Writer) !void {
-    const argv = if (p_argv0) |argv0|
-        argv0[0..]
-    else
-        app.name;
+    const argv = if (p_argv0) |argv0| b: {
+        @branchHint(.likely);
+        break :b argv0[0..];
+    } else app.cli_name;
 
     defer p_writer.flush() catch {};
 
