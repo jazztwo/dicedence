@@ -14,6 +14,11 @@ example.com: <your generated passphrases here>
 
 See `dcdc --help` for more usage.
 
+## Clipboard support
+
+On Linux, if you're using X11, then you need to have either `xclip` or `xsel`
+installed for clipboard support to work.
+
 ## Build from source
 
 ### Prerequisite
