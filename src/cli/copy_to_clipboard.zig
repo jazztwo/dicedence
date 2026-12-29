@@ -9,6 +9,10 @@ pub fn copyToClipboard(
             if (wayland(gpa, io, p_environ_map, p_str)) |_| {
                 return;
             } else |_| {}
+
+            if (x11(gpa, io, p_environ_map, p_str)) |_| {
+                return;
+            } else |_| {}
         },
         else => {},
     }
@@ -19,3 +23,4 @@ pub fn copyToClipboard(
 const builtin = @import("builtin");
 const std = @import("std");
 const wayland = @import("copy_to_clipboard/wayland.zig").copyToClipboard;
+const x11 = @import("copy_to_clipboard/x11.zig").copyToClipboard;
