@@ -1,7 +1,7 @@
 pub fn copyToClipboard(
     gpa: std.mem.Allocator,
     io: std.Io,
-    p_environ_map: *std.process.Environ.Map,
+    p_environ_map: *const std.process.Environ.Map,
     p_str: []const u8,
 ) !void {
     switch (builtin.os.tag) {
