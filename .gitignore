@@ -41,7 +41,15 @@
 !/zig-pkg/zig-clap/clap/*.zig
 
 !/zig-pkg/zig-wayland-native
-!/zig-pkg/zig-wayland-native/**
+!/zig-pkg/zig-wayland-native/build.zig
+!/zig-pkg/zig-wayland-native/build.zig.zon
+!/zig-pkg/zig-wayland-native/REUSE.toml
+!/zig-pkg/zig-wayland-native/LICENSES
+!/zig-pkg/zig-wayland-native/LICENSES/*.txt
+!/zig-pkg/zig-wayland-native/src
+!/zig-pkg/zig-wayland-native/src/**
+!/zig-pkg/zig-wayland-native/tools
+!/zig-pkg/zig-wayland-native/tools/**
 
 !/zig-pkg/zxml
 !/zig-pkg/zxml/**
