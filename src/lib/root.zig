@@ -1,6 +1,6 @@
 pub const id = "org.dicedence";
 
-pub const key_size = std.crypto.hash.Blake3.key_length;
+pub const key_size = Blake3.key_length;
 pub const minimum_word_count = 6;
 pub const maximum_word_count = 12;
 pub const minimum_password_count = 6;
@@ -64,8 +64,11 @@ pub fn generateKey(
 
     try validatePassword(p_password);
 
-    const salt = try gpa.print(id ++ "{d}{s}", .{ p_name.len, p_name });
+    const salt = try generateSalt(gpa, p_name);
     defer gpa.free(salt);
+
+    var hashed_salt: [32]u8 = undefined;
+    Blake3.hash(salt, &hashed_salt, .{});
 
     var key: [key_size]u8 = undefined;
 
@@ -73,7 +76,7 @@ pub fn generateKey(
         gpa,
         &key,
         p_password,
-        salt,
+        &hashed_salt,
         .interactive_2id,
         .argon2id,
         io,
@@ -101,11 +104,11 @@ pub fn generatePassphrases(
         return error.InvalidWordCount;
     }
 
-    const message = try gpa.print(id ++ "{d}{s}{d}", .{ p_sitename.len, p_sitename, p_counter });
-    defer gpa.free(message);
+    const preseed = try generatePreseed(gpa, p_sitename, p_counter);
+    defer gpa.free(preseed);
 
     var seed: [std.Random.DefaultCsprng.secret_seed_length]u8 = undefined;
-    std.crypto.hash.Blake3.hash(message, &seed, .{ .key = p_key });
+    Blake3.hash(preseed, &seed, .{ .key = p_key });
 
     var csprng: std.Random.DefaultCsprng = .init(seed);
     const rng = csprng.random();
@@ -131,6 +134,61 @@ pub fn generatePassphrases(
         }
     }
     return allocating.toOwnedSlice();
+}
+
+fn generateSalt(gpa: std.mem.Allocator, p_name: []const u8) std.mem.Allocator.Error![]u8 {
+    return gpa.print(id ++ "{d:0>10}{s}", .{ p_name.len, p_name });
+}
+
+test "generate salt" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+
+    var salt = try generateSalt(gpa, "Alice");
+    try testing.expectEqualStrings(
+        id ++
+            "0000000005" ++
+            "Alice",
+        salt,
+    );
+
+    salt = try generateSalt(gpa, "");
+    try testing.expectEqualStrings(
+        id ++ "0000000000",
+        salt,
+    );
+}
+
+fn generatePreseed(
+    gpa: std.mem.Allocator,
+    p_sitename: []const u8,
+    p_counter: u32,
+) std.mem.Allocator.Error![]u8 {
+    return gpa.print(id ++ "{d:0>10}{d:0>10}{s}", .{ p_counter, p_sitename.len, p_sitename });
+}
+
+test "generate preseed" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+
+    var preseed = try generatePreseed(gpa, "example.com", 123);
+    try testing.expectEqualStrings(
+        id ++
+            "0000000123" ++
+            "0000000011" ++
+            "example.com",
+        preseed,
+    );
+
+    preseed = try generatePreseed(gpa, "", 0);
+    try testing.expectEqualStrings(
+        id ++
+            "0000000000" ++
+            "0000000000",
+        preseed,
+    );
 }
 
 const symbols = block: {
@@ -259,7 +317,7 @@ fn fuzzValidatePassword(_: void, smith: *testing.Smith) anyerror!void {
         try validatePassword(allocating.writer.buffered());
     }
 }
-
+const Blake3 = std.crypto.hash.Blake3;
 const std = @import("std");
 const testing = std.testing;
 const wordlist = @import("wordlist.zig").wordlist;
