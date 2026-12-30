@@ -116,23 +116,23 @@ pub fn generatePassphrases(
     var allocating: std.Io.Writer.Allocating = .init(gpa);
     defer allocating.deinit();
 
-    for (0..p_word_count) |i| {
-        if (i == 0) {
-            try allocating.writer.writeByte(rng.intRangeAtMost(u8, 0x30, 0x39));
-        }
+    try allocating.writer.writeByte(rng.intRangeAtMost(u8, 0x30, 0x39));
 
-        var foo = rng.intRangeLessThan(usize, 0, wordlist.len);
-        const word = wordlist[foo];
+    for (0..p_word_count) |_| {
+        const random_wordlist_index = rng.intRangeLessThan(usize, 0, wordlist.len);
+        const word = wordlist[random_wordlist_index];
+
         try allocating.writer.writeByte(std.ascii.toUpper(word[0]));
         try allocating.writer.writeAll(word[1..]);
-
-        if (i == p_word_count - 1) {
-            foo = rng.intRangeLessThan(usize, 0, symbols.len);
-            try allocating.writer.writeByte(symbols[foo]);
-        } else {
-            try allocating.writer.writeByte(' ');
-        }
+        try allocating.writer.writeByte(' ');
     }
+
+    // Remove the trailing space.
+    allocating.writer.undo(1);
+
+    const random_symbol_index = rng.intRangeLessThan(usize, 0, symbols.len);
+    try allocating.writer.writeByte(symbols[random_symbol_index]);
+
     return allocating.toOwnedSlice();
 }
 
