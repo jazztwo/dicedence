@@ -169,7 +169,10 @@ fn cli(p_init: std.process.Init, p_log: *Log) !void {
                 var output: []u8 = &.{};
 
                 var joined: std.Io.Writer.Allocating = .init(gpa);
-                defer joined.deinit();
+                defer {
+                    std.crypto.secureZero(u8, joined.written());
+                    joined.deinit();
+                }
 
                 switch (passphrases_list.items.len) {
                     0 => unreachable,
