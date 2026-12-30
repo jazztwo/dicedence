@@ -1,8 +1,8 @@
 # Dicedence
 
-Simple sync-less password manager
+Deterministic password generator.
 
-Linux-only for now.
+Linux only for now.
 
 ## Usage
 
@@ -16,8 +16,8 @@ See `dcdc --help` for more usage.
 
 ## Clipboard support
 
-On Linux, if you're using X11, then you need to have either `xclip` or `xsel`
-installed for clipboard support to work.
+On Linux, under X11, you need to have either `xclip` or `xsel` installed for
+clipboard support to work.
 
 ## Build from source
 
