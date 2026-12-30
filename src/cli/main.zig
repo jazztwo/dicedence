@@ -413,9 +413,26 @@ fn printUsage(p_argv0: ?[:0]const u8, p_writer: *std.Io.Writer) !void {
     defer p_writer.flush() catch {};
 
     try p_writer.print(
-        \\usage: {s} [options] <username> <sitename...>
+        \\Usage: {s} [options] <name> <sitenames...>
         \\
-        \\Simple sync-less password manager
+        \\Deterministic password generator. The same name, master password and site name
+        \\always produce the same password, so there is nothing to store or sync.
+        \\You will be prompted for the master password.
+        \\
+        \\Arguments:
+        \\  <name>                     Your name, used to derive the passwords
+        \\  <sitenames...>             One or more sites to generate passwords for
+        \\
+        \\Options:
+        \\  -c, --counter <n>          Counter used to derive a different password for
+        \\                             the same site, e.g. after a reset or breach
+        \\                             (0-4294967295, default: 0)
+        \\  -w, --word-count <n>       Number of words in the generated password
+        \\                             (6-12, default: $DICEDENCE_WORD_COUNT or 8)
+        \\  -C, --copy-to-clipboard    Copy passwords to the clipboard instead of
+        \\                             printing them, one per line
+        \\  -h, --help                 Show this help and exit
+        \\      --version              Show version information and exit
         \\
     , .{argv});
 }
