@@ -122,8 +122,7 @@ pub fn generatePassphrases(
         const random_wordlist_index = rng.intRangeLessThan(usize, 0, wordlist.len);
         const word = wordlist[random_wordlist_index];
 
-        try allocating.writer.writeByte(std.ascii.toUpper(word[0]));
-        try allocating.writer.writeAll(word[1..]);
+        try allocating.writer.writeAll(word);
         try allocating.writer.writeByte(' ');
     }
 
