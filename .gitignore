@@ -13,6 +13,10 @@
 !/src/lib
 !/src/lib/*.zig
 
+!/src/cli_params
+!/src/cli_params/cli_params.zig
+!/src/cli_params/main.zig
+
 !/src/cli/copy_to_clipboard
 !/src/cli/copy_to_clipboard/*.zig
 

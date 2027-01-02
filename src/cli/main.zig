@@ -306,41 +306,13 @@ fn parseArgs(
     p_options: *Options,
     p_log: *Log,
 ) !void {
-    const ParamEnum = enum {
-        counter,
-        word_count,
-        copy_to_clipboard,
-        help,
-        version,
-        positionals,
-    };
-
-    const params = [_]clap.Param(ParamEnum){
-        .{
-            .id = .counter,
-            .names = .{ .short = 'c', .long = "counter" },
-            .takes_value = .one,
-        },
-        .{
-            .id = .word_count,
-            .names = .{ .short = 'w', .long = "word-count" },
-            .takes_value = .one,
-        },
-        .{ .id = .copy_to_clipboard, .names = .{ .short = 'C', .long = "copy-to-clipboard" } },
-        .{ .id = .help, .names = .{ .short = 'h', .long = "help" } },
-        .{ .id = .version, .names = .{ .long = "version" } },
-        .{ .id = .positionals, .takes_value = .one },
-    };
-
-    var parser = clap.streaming.Clap(ParamEnum, IterType){
-        .params = &params,
-        .iter = p_iter,
-    };
+    var parser = cli_params.parser(IterType, p_iter);
 
     var username: ?[]u8 = null;
     errdefer if (username != null) {
         gpa.free(username.?);
     };
+
     var counter: ?u32 = null;
     var word_count: ?u8 = null;
 
@@ -350,7 +322,7 @@ fn parseArgs(
             .word_count => word_count = try parseWordCount(arg.value.?),
             .copy_to_clipboard => p_options.copy_to_clipboard = true,
             .help => {
-                try printUsage(p_argv0, &p_log.stdout_writer.interface);
+                cli_params.printUsage(p_argv0, app.cli_name, &p_log.stdout_writer.interface);
                 return error.ExitEarly;
             },
             .version => {
@@ -402,39 +374,6 @@ fn parseArgs(
         }
     }
     p_options.username = username.?;
-}
-
-fn printUsage(p_argv0: ?[:0]const u8, p_writer: *std.Io.Writer) !void {
-    const argv = if (p_argv0) |argv0| b: {
-        @branchHint(.likely);
-        break :b argv0[0..];
-    } else app.cli_name;
-
-    defer p_writer.flush() catch {};
-
-    try p_writer.print(
-        \\Usage: {s} [options] <name> <sitenames...>
-        \\
-        \\Deterministic password generator. The same name, master password and site name
-        \\always produce the same password, so there is nothing to store or sync.
-        \\You will be prompted for the master password.
-        \\
-        \\Arguments:
-        \\  <name>                     Your name, used to derive the passwords
-        \\  <sitenames...>             One or more sites to generate passwords for
-        \\
-        \\Options:
-        \\  -c, --counter <n>          Counter used to derive a different password for
-        \\                             the same site, e.g. after a reset or breach
-        \\                             (0-4294967295, default: 0)
-        \\  -w, --word-count <n>       Number of words in the generated password
-        \\                             (6-12, default: $DICEDENCE_WORD_COUNT or 8)
-        \\  -C, --copy-to-clipboard    Copy passwords to the clipboard instead of
-        \\                             printing them, one per line
-        \\  -h, --help                 Show this help and exit
-        \\      --version              Show version information and exit
-        \\
-    , .{argv});
 }
 
 fn parseCounter(p_str: []const u8) !u32 {
@@ -570,13 +509,16 @@ test "parseArgs" {
     try testing.expectEqual(1234, opts.sitenames.items[2].counter);
 }
 
-const app = @import("app");
 const builtin = @import("builtin");
-const clap = @import("clap");
-const CountAllocator = @import("CountAllocator.zig");
-const dicedence = @import("dicedence");
-const Log = @import("Log.zig");
 const std = @import("std");
 const testing = std.testing;
+
+const app = @import("app");
+const clap = @import("clap");
+const cli_params = @import("cli_params");
+const dicedence = @import("dicedence");
+
+const CountAllocator = @import("CountAllocator.zig");
+const Log = @import("Log.zig");
 
 const copyToClipboard = @import("copy_to_clipboard.zig").copyToClipboard;

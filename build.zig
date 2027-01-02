@@ -2,10 +2,29 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+    const clap_dep = b.dependency("clap", .{});
+
     const mod = b.addModule("dicedence", .{
         .root_source_file = b.path("src/lib/root.zig"),
         .target = target,
     });
+
+    const tool = b.addExecutable(.{
+        .name = "generate_cli",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/cli_params/main.zig"),
+            .target = b.graph.host,
+        }),
+    });
+
+    const tool_step = b.addRunArtifact(tool);
+    const cli_output = tool_step.addOutputFileArg2("cli_params.zig", .{});
+
+    const cli_params_module = b.createModule(.{
+        .root_source_file = cli_output,
+    });
+
+    cli_params_module.addImport("clap", clap_dep.module("clap"));
 
     const exe_module = b.createModule(.{
         .root_source_file = b.path("src/cli/main.zig"),
@@ -16,15 +35,14 @@ pub fn build(b: *std.Build) void {
         },
     });
 
+    exe_module.addImport("cli_params", cli_params_module);
+
     exe_module.addAnonymousImport("app", .{
         .root_source_file = createAppZig(b) catch @panic("OOM"),
     });
 
     // Argument parsing library "clap"
-    {
-        const clap_dep = b.dependency("clap", .{});
-        exe_module.addImport("clap", clap_dep.module("clap"));
-    }
+    exe_module.addImport("clap", clap_dep.module("clap"));
 
     // Wayland stuff for Linux
     {
